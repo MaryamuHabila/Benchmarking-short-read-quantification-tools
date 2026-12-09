@@ -1,0 +1,106 @@
+# ncbench v3 - short-read quantification benchmark for non-coding RNA in human aorta
+# Every path below is on bifx-core2. Results go to <outdir>/{tables,figures,cache,logs,submission}.
+gtf: /home/s2451842/Ensembl_115/Homo_sapiens.GRCh38.115.gtf
+outdir: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/Results_plots_pp_v3
+threads: 8
+seed: 20261207
+detect_min_count: 10
+de_padj: 0.05
+de_lfc: 1.0
+null_splits: 20
+
+# Detection and agreement are label-free, so they use the contrast with most samples.
+focus_contrast: C2_dilatedTAAD
+# Design: every disease group is compared with the same reference, the GSE147026 donor aortas.
+# Main DE figure: C1 (within-study) and C3 (TAA). C2 and C3 are cross-study (batch confounded).
+de_focus_contrasts: [C1_acuteTAAD, C3_TAA]
+# Candidate ncRNAs: DE in the same direction in >= 2 contrasts. All three share the reference
+# samples, so agreement between contrasts is consistency, not independent replication.
+candidate_contrasts: [C1_acuteTAAD, C2_dilatedTAAD, C3_TAA]
+
+datasets:
+  GSE147026:
+    label: Acute TAAD, GSE147026
+    short: GSE147026
+    groups: [Normal, Disease]
+    sources:
+      STAR-HTSeq:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_4vs4/STAR_Salmon/Ensembl_115/results/star_salmon/HTSeq_geneid_Results_TAAD_4vs4_STAR_HTSeq_Ensembl115
+      STAR-RSEM:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_4vs4/STAR_RSEM/results/star_rsem
+      STAR-Salmon:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_4vs4/STAR_Salmon/Ensembl_115/results/star_salmon
+      Salmon:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_4vs4/Salmon/results/salmon
+    star_logs:
+    - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_4vs4/STAR_Salmon/Ensembl_115/results/star_salmon/log
+    bam_dir: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_4vs4/STAR_Salmon/Ensembl_115/results/star_salmon
+  GSE153434:
+    label: Dilated TAAD, GSE153434
+    short: GSE153434
+    groups: [Disease]
+    sources:
+      STAR-HTSeq:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_10_vs_10/STAR_Salmon/Ensembl_115/results/star_salmon/TAAD10_HTSeq_geneid_Results_Ensembl115_STAR_HTSeq
+      STAR-RSEM:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_10_vs_10/STAR_RSEM_Ensembl115/results/star_rsem
+      STAR-Salmon:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_10_vs_10/STAR_Salmon/Ensembl_115/results/star_salmon
+      Salmon:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_10_vs_10/Salmon_Ensembl115/results/salmon
+    star_logs:
+    - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_10_vs_10/STAR_Salmon/Ensembl_115/results/star_salmon/log
+    bam_dir: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAAD_10_vs_10/STAR_Salmon/Ensembl_115/results/star_salmon
+  GSE202267:
+    label: TAA, GSE202267
+    short: GSE202267
+    # Disease only: TAA samples are compared with the GSE147026 donor aortas (C3).
+    groups: [Disease]
+    sources:
+      STAR-HTSeq:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAA_4vs4/STAR_Salmon/Ensembl115/results/star_salmon/TAA_4vs4_Ensembl115_HTSeq_geneid_Results_STAR_Salmon
+      STAR-RSEM:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAA_4vs4/STAR_RSEM/results/star_rsem
+      STAR-Salmon:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAA_4vs4/STAR_Salmon/Ensembl115/results/star_salmon
+      Salmon:
+      - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAA_4vs4/Salmon_115/results/salmon
+    star_logs:
+    - /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAA_4vs4/STAR_Salmon/Ensembl115/results/star_salmon/log
+    bam_dir: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/TAA_4vs4/STAR_Salmon/Ensembl115/results/star_salmon
+
+contrasts:
+  C1_acuteTAAD:
+    label: Acute TAAD vs donor aorta (GSE147026, 4 vs 4)
+    short: C1 acute TAAD
+    disease: [GSE147026, Disease]
+    normal: [GSE147026, Normal]
+  C2_dilatedTAAD:
+    label: Dilated TAAD (GSE153434, n=10) vs donor aorta (GSE147026, n=4)
+    short: C2 dilated TAAD
+    disease: [GSE153434, Disease]
+    normal: [GSE147026, Normal]
+    note: 'cross-cohort: disease and reference come from different studies (batch confounded)'
+  C3_TAA:
+    label: TAA (GSE202267, n=4) vs donor aorta (GSE147026, n=4)
+    short: C3 TAA
+    disease: [GSE202267, Disease]
+    normal: [GSE147026, Normal]
+    note: 'cross-cohort: disease and reference come from different studies (batch confounded)'
+
+null_sets:
+- [GSE153434, Disease]
+
+# Mechanistic control (optional, filled by 00c_featurecounts_multimap.sh):
+# the same STAR alignments counted twice by featureCounts - unique reads only, then with
+# multi-mapping reads split fractionally. Isolates the effect of multi-mapping from that of EM.
+featurecounts:
+  GSE147026:
+    unique: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/Results_plots_pp_v3/featurecounts/GSE147026_fc_unique.txt
+    fractional: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/Results_plots_pp_v3/featurecounts/GSE147026_fc_multi_fraction.txt
+  GSE153434:
+    unique: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/Results_plots_pp_v3/featurecounts/GSE153434_fc_unique.txt
+    fractional: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/Results_plots_pp_v3/featurecounts/GSE153434_fc_multi_fraction.txt
+  GSE202267:
+    unique: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/Results_plots_pp_v3/featurecounts/GSE202267_fc_unique.txt
+    fractional: /home/s2451842/14th_May_2026_Final_Bioinformatics_chapter/Results_plots_pp_v3/featurecounts/GSE202267_fc_multi_fraction.txt

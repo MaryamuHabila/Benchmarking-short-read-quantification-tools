@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Benchmarking-short-read-quantification-tools"
+authors:
+  - family-names: Usman
+    given-names: Maryamu Habila
+    affiliation: University of Edinburgh
+  - family-names: Dunn-Davies
+    given-names: Hywel
+    affiliation: University of Edinburgh
+  - family-names: Mitic
+    given-names: Tijana
+    affiliation: University of Edinburgh
+version: 1.0.0
+doi: 10.5281/zenodo.24991793
+license: MIT
+repository-code: "https://github.com/MaryamuHabila/Benchmarking-short-read-quantification-tools"
