@@ -137,7 +137,7 @@ def draw_schematic(ax):
         arrow(75.2, y + 2.2, 79.3, 22.5)
         if p != "STAR-HTSeq":
             arrow(75.2, y + 2.2, 79.3, 8.3)
-    ax.text(50, 0.6, "Reference for every contrast: GSE147026 donor aortas.  C1 acute AD (same study) · "
+    ax.text(50, 0.6, "Controls for every contrast: GSE147026 donor aortas.  C1 acute AD (same study) · "
                      "C2 type A AD (cross-study) · C3 TAA (cross-study)",
             ha="center", va="center", fontsize=5.6, color=GREY)
 
@@ -828,7 +828,7 @@ def fig7():
     cax = kx.inset_axes([0.05, 0.8, 0.85, 0.07])
     sm = plt.cm.ScalarMappable(cmap="RdBu_r", norm=plt.Normalize(-vmax, vmax))
     cb = fig.colorbar(sm, cax=cax, orientation="horizontal")
-    cb.set_label("log2 fold change, disease / reference (A)", fontsize=6)
+    cb.set_label("log2 fold change, disease / donor control (A)", fontsize=6)
     cb.ax.tick_params(labelsize=5.8); cb.outline.set_visible(False)
     h = [Line2D([0], [0], marker="o", color="none", markerfacecolor="#CCCCCC", markeredgecolor="#9E9E9E",
                 markersize=math.sqrt(3 + 5 * v), label=f"log2 CPM {v}") for v in (2, 6, 10)]
@@ -1009,7 +1009,7 @@ def figS4():
             v = s[s.pipeline == p].set_index("rna_class").reindex(classes)["pct_replicated_of_de"]
             ax.bar(np.arange(len(classes)) + dodge(4, 0.66)[i], v, width=0.16, color=PIPE_COLOURS[p])
         ax.set_xticks(range(len(classes))); ax.set_xticklabels(classes, rotation=40, ha="right", fontsize=6)
-        tag = " (shared ref.)" if bool(s.shared_reference.iloc[0]) else ""
+        tag = " (shared controls)" if bool(s.shared_reference.iloc[0]) else ""
         ax.set_title(f"{CCODE[d]} → {CCODE[r]}{tag}", fontsize=6.5)
         if k % nc == 0:
             ax.set_ylabel("DE genes replicated (%)")

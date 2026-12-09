@@ -50,7 +50,7 @@ LINT = ["delve", "crucial", "landscape", "pivotal", "underscore", "highlight", "
 # GEO facts checked against the GEO records (Dec 2026)
 COHORTS = {
     "GSE147026": dict(geo="8 (4 acute AD, 4 donor)", cond="Acute aortic dissection; healthy donor aorta",
-                      tissue="Aortic media", platform="NovaSeq 6000", used="C1; donors are the reference for C1–C3"),
+                      tissue="Aortic media", platform="NovaSeq 6000", used="C1; donors are the controls for C1–C3"),
     "GSE153434": dict(geo="20 (10 type A AD, 10 CABG control)", cond="Stanford type A aortic dissection",
                       tissue="Ascending aorta", platform="HiSeq X Ten", used="C2; mock comparisons; precision"),
     "GSE202267": dict(geo="12 (4 TAA, 4 AAA, 4 control)", cond="Thoracic aortic aneurysm", tissue="Aorta",
@@ -91,7 +91,21 @@ def load_numbers():
     nums.setdefault("CODE_REPO", decl.get("code_repo", "[code repository URL]"))
     nums.setdefault("CODE_DOI", "https://doi.org/" + decl.get("zenodo_doi", "[Zenodo DOI]"))
     nums.setdefault("DATA_DOI", decl.get("data_doi", "[data DOI]"))
-    nums.setdefault("EMAIL", decl.get("email", "[e-mail]"))
+    m = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", str(decl.get("corresponding", "")))
+    nums.setdefault("EMAIL", decl.get("email") or (m.group(0) if m else "[e-mail]"))
+    # tidy values for prose
+    if "VER_NFCORE" in nums:
+        nums["VER_NFCORE"] = re.sub(r"^v?(\d+\.\d+\.\d+).*$", r"\1", nums["VER_NFCORE"])
+    if "VER_STAR" in nums:
+        nums["VER_STAR"] = "2.7.10a"       # one version stated in the text, as chosen by the authors
+    for k in ("PANEL_DET_DISCORDANT", "PANEL_DE_DISCORDANT", "PANEL_MISSING", "CAND_EXAMPLES"):
+        if k in nums:
+            items = [x.strip() for x in nums[k].split(",") if x.strip()]
+            if k == "PANEL_MISSING":
+                items = sorted(items)
+            nums[k] = items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+    if "N_USED_GSE153434_DIS" in nums and "N_USED_GSE147026_NOR" in nums:
+        nums.setdefault("N_C2_TOTAL", str(int(float(nums["N_USED_GSE153434_DIS"])) + int(float(nums["N_USED_GSE147026_NOR"]))))
     import datetime
     nums.setdefault("TODAY", datetime.date.today().strftime("%d %B %Y").lstrip("0"))
     return nums
@@ -203,7 +217,7 @@ def md_blocks(md):
 
 def table1(nums):
     g = lambda k: nums.get(k, f"⟦{k}⟧")  # noqa: E731
-    rows = [["Cohort", "Tissue", "Condition", "Platform", "Libraries in GEO", "Used here (disease / reference)",
+    rows = [["Cohort", "Tissue", "Condition", "Platform", "Libraries in GEO", "Used here (disease / control)",
              "Read pairs (millions)", "Uniquely aligned (%)", "Mitochondrial share (%)", "Fragment length (nt)",
              "Used in"]]
     for ds, c in COHORTS.items():
@@ -517,8 +531,17 @@ def cover_letter(path, front, nums, decl, missing):
     text = (PARTS / "cover_letter.md").read_text()
     text = resolve(text.replace("{{TITLE}}", front["title"]), nums, missing)
     for para in re.split(r"\n\s*\n", text.strip()):
-        add_runs(d.add_paragraph(), " ".join(para.split()))
+        lines = [l.strip() for l in para.strip().split("\n") if l.strip()]
+        par = d.add_paragraph()
+        if len(lines) > 1 and all(len(l) < 100 for l in lines):        # address or signature block
+            for i, l in enumerate(lines):
+                add_runs(par, l)
+                if i < len(lines) - 1:
+                    par.add_run().add_break()
+        else:
+            add_runs(par, " ".join(para.split()))
     d.save(str(path))
+    return text
 
 
 # --------------------------------------------------------------------------------------------- main
@@ -578,8 +601,9 @@ def main():
     write_docx(DEST / "manuscript_PLOSONE.docx", front, blocks, refs_text, supp, decl, nums, missing)
     write_docx(DEST / "manuscript_PLOSONE_review_copy.docx", front, blocks, refs_text, supp, decl, nums, missing,
                figdir=fd)
+    cover_text = ""
     if (PARTS / "cover_letter.md").exists():
-        cover_letter(DEST / "cover_letter.docx", front, nums, decl, missing)
+        cover_text = cover_letter(DEST / "cover_letter.docx", front, nums, decl, missing)
     if (PARTS / "submission_form.md").exists():
         guide = (PARTS / "submission_form.md").read_text()
         for k, v in (("{{TITLE}}", front["title"]), ("{{SHORT_TITLE}}", front["short_title"]),
@@ -611,7 +635,7 @@ def main():
     abstract = " ".join(resolve(front["abstract"], nums, set()).split())
     words_abs = len(abstract.split())
     body_words = sum(len(b[1].split()) for b in blocks if b[0] == "p")
-    placeholders = sorted(set(re.findall(r"\[(?!\d)[^\[\]]{2,120}\]", full + " ".join(map(str, decl.values())))))
+    placeholders = sorted(set(re.findall(r"\[(?!\d)[^\[\]]{2,120}\]", full + " " + cover_text + " " + " ".join(map(str, decl.values())))))
     placeholders = [p for p in placeholders if not re.fullmatch(r"\[\d[\d,–]*\]", p)]
     placeholders = [p for p in placeholders if p not in ("[software]", "[Preprint]", "[Internet]")]
     low = full.lower()

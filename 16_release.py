@@ -76,9 +76,15 @@ gh = PKG / f"2_GITHUB_{REPO}"
 gh.mkdir()
 for f in sorted(HERE.glob("*.py")) + sorted(HERE.glob("*.sh")) + [HERE / "config_ncbench.yaml"]:
     shutil.copy2(f, gh / f.name)
-for d in ("manuscripts", "tests"):
-    if (HERE / d).exists():
-        shutil.copytree(HERE / d, gh / d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+# only the PLOS ONE manuscript sources go public; the private submission notes and older drafts stay out
+if (HERE / "manuscripts" / "plosone").exists():
+    shutil.copytree(HERE / "manuscripts" / "plosone", gh / "manuscripts" / "plosone",
+                    ignore=shutil.ignore_patterns("submission_form.md", "__pycache__"))
+if (HERE / "tests").exists():
+    shutil.copytree(HERE / "tests", gh / "tests", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+for old in ("14_manuscripts.py",):
+    if (gh / old).exists():
+        (gh / old).unlink()
 
 readme = f"""# {REPO}
 
