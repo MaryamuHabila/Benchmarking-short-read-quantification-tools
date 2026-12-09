@@ -453,15 +453,15 @@ def mm_panel(ax, cats=("snRNA", "misc small RNA", "Transcribed pseudogene", "Pro
     col = "fraction_nuclear"
     allc = pd.concat([comp[comp.dataset.isin(ds_main)], mm[mm.dataset.isin(ds_main)]])
     med = allc.groupby(["pipeline", "category"])[col].median().unstack() * 100
-    routes = ["STAR-HTSeq", "FC-unique", "FC-fractional", "STAR-RSEM", "STAR-Salmon", "Salmon"]
+    pipelines = ["STAR-HTSeq", "FC-unique", "FC-fractional", "STAR-RSEM", "STAR-Salmon", "Salmon"]
     cats = [c for c in cats if c in med.columns]
-    for i, r in enumerate(routes):
+    for i, r in enumerate(pipelines):
         if r not in med.index:
             continue
         colr = PIPE_COLOURS.get(r, FC_COLOURS.get(r))
         mk = PIPE_MARKERS.get(r, FC_MARKERS.get(r))
         v = med.loc[r].reindex(cats).to_numpy()
-        ax.scatter(np.arange(len(cats)) + dodge(len(routes), 0.7)[i], np.where(v > 0, v, np.nan), color=colr,
+        ax.scatter(np.arange(len(cats)) + dodge(len(pipelines), 0.7)[i], np.where(v > 0, v, np.nan), color=colr,
                    marker=mk, s=13, lw=0, zorder=3)
     ax.set_yscale("log")
     ax.set_xticks(range(len(cats)))
@@ -1146,10 +1146,10 @@ def figS8():
         d2 = det[det.contrast == s.contrast.iloc[0]].groupby(["pipeline", "main_category"])["detected"].sum().reset_index()
         allr = pd.concat([d2, s[["pipeline", "main_category", "detected"]]])
         cl = ["snRNA", "misc small RNA", "Pseudogene", "miRNA"]
-        routes = ["STAR-HTSeq", "FC-unique", "FC-fractional", "STAR-RSEM", "STAR-Salmon", "Salmon"]
-        for i, r in enumerate(routes):
+        pipelines = ["STAR-HTSeq", "FC-unique", "FC-fractional", "STAR-RSEM", "STAR-Salmon", "Salmon"]
+        for i, r in enumerate(pipelines):
             v = allr[allr.pipeline == r].set_index("main_category").reindex(cl)["detected"]
-            ax.scatter(np.arange(len(cl)) + dodge(len(routes), 0.7)[i], v, s=12,
+            ax.scatter(np.arange(len(cl)) + dodge(len(pipelines), 0.7)[i], v, s=12,
                        color=PIPE_COLOURS.get(r, FC_COLOURS.get(r)), marker=PIPE_MARKERS.get(r, FC_MARKERS.get(r)), lw=0)
         ax.set_xticks(range(len(cl))); ax.set_xticklabels([CAT_SHORT.get(c, c) for c in cl], rotation=35, ha="right")
         ax.set_ylabel("Genes detected")
@@ -1173,7 +1173,7 @@ def graphical_abstract():
     fig = plt.figure(figsize=(7.0, 2.8))
     gs = GridSpec(1, 3, figure=fig, width_ratios=[1.1, 1.2, 1.1], wspace=0.55)
     ax = fig.add_subplot(gs[0]); ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(0, 10)
-    ax.text(5, 9.3, "Same reads, four routes", ha="center", fontsize=9, fontweight="bold")
+    ax.text(5, 9.3, "Same reads, four pipelines", ha="center", fontsize=9, fontweight="bold")
     for i, p in enumerate(GENE_PIPELINES):
         y = 7.2 - i * 1.9
         ax.add_patch(FancyBboxPatch((1.0, y - 0.65), 8, 1.3, boxstyle="round,pad=0.1", fc=PIPE_COLOURS[p] + "40",

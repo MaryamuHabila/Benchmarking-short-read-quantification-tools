@@ -26,8 +26,8 @@ SUB = OUT / "submission" / "PLOSONE_final"
 REPO = "Benchmarking-short-read-quantification-tools"
 GH_URL = f"https://github.com/MaryamuHabila/{REPO}"
 DOI = "10.5281/zenodo.24991793"
-PAPER = ("The choice of read quantification route changes which non-coding RNAs are detected and called "
-         "differentially expressed in RNA sequencing of human thoracic aortic disease")
+PAPER = ("The choice of RNA-seq quantification method changes which non-coding RNAs are detected and called "
+         "differentially expressed in human thoracic aortic disease")
 AUTHORS = ["Usman, Maryamu Habila", "Dunn-Davies, Hywel", "Mitic, Tijana"]
 AFFIL = ("Institute of Neuroscience and Cardiovascular Research, University of Edinburgh, "
          "47 Little France Crescent, Edinburgh EH16 4TJ, United Kingdom")
@@ -92,7 +92,7 @@ Archived with the processed data at Zenodo: https://doi.org/{DOI}
 
 The scripts take the output folders of [nf-core/rnaseq](https://nf-co.re/rnaseq) 3.22.2 (GRCh38, Ensembl 115)
 for three public human aortic RNA-seq cohorts (GEO GSE147026, GSE153434 and GSE202267) and compare four
-quantification routes: STAR-HTSeq, STAR-RSEM, STAR-Salmon and Salmon. They produce every table, figure and value
+quantification methods: STAR-HTSeq, STAR-RSEM, STAR-Salmon and Salmon. They produce every table, figure and value
 in the paper, and build the PLOS ONE manuscript.
 
 ## Running
@@ -102,19 +102,19 @@ in the paper, and build the PLOS ONE manuscript.
 3. `NCB_OUTDIR=<results folder> bash run_plosone.sh` redraws the figures, writes the manuscript and the package.
 
 `python tests/make_mock.py /tmp/ncb_mock` builds a small simulated data set; then
-`NCB_CONFIG=/tmp/ncb_mock/config_mock.yaml bash run_all.sh 01` runs the whole workflow on it in minutes.
+`NCB_CONFIG=/tmp/ncb_mock/config_mock.yaml bash run_all.sh 01` runs the whole pipeline on it in minutes.
 
 | Script | Purpose |
 |---|---|
 | 01_annotation.py | RNA categories, gene and transcript features from the Ensembl GTF |
-| 02_load_quant.py | gene and transcript count/TPM matrices for each route |
+| 02_load_quant.py | gene and transcript count/TPM matrices for each quantification method |
 | 03_qc_readfate.py | STAR, HTSeq, Salmon and RSeQC summaries; mitochondrial share |
-| 04_detection.py | detected genes and transcripts per route and contrast |
+| 04_detection.py | detected genes and transcripts per method and contrast |
 | 05_discordance_features.py | detection agreement by exon number, isoforms, expression, host gene |
 | 05b_multimap_control.py | featureCounts unique vs fractional control (needs 00c) |
-| 06_concordance.py | per-gene and per-transcript agreement between routes |
+| 06_concordance.py | per-gene and per-transcript agreement between methods |
 | 07_isoforms.py | dominant isoform agreement |
-| 08_de.py | PyDESeq2 for every route and contrast |
+| 08_de.py | PyDESeq2 for every method and contrast |
 | 09_null_precision.py | false discoveries in random 5 vs 5 splits; coefficient of variation |
 | 10_de_consistency.py | Jaccard index, fold-change correlation, concordance at the top |
 | 11_vascular_panel.py | published vascular non-coding RNAs |
@@ -203,17 +203,17 @@ Usman MH, Dunn-Davies H, Mitic T. {AFFIL}.
 DOI: https://doi.org/{DOI}   Code: {GH_URL}   Licence: CC BY 4.0 (data), MIT (code).
 
 Three public human aortic RNA-seq cohorts (GEO GSE147026, GSE153434, GSE202267; 22 samples used) were processed
-with nf-core/rnaseq 3.22.2 (GRCh38, Ensembl 115) and quantified by four routes: STAR-HTSeq, STAR-RSEM,
+with nf-core/rnaseq 3.22.2 (GRCh38, Ensembl 115) and quantified in four ways: STAR-HTSeq, STAR-RSEM,
 STAR-Salmon and Salmon.
 
 ## Folders
 
 - `code/` – all analysis scripts, configuration and manuscript sources (same as the GitHub repository).
-- `matrices/` – gene and transcript count and TPM matrices for every route (gene_counts__<route>.tsv.gz,
-  gene_tpm__<route>.tsv.gz, tx_counts__<route>.tsv.gz, tx_tpm__<route>.tsv.gz); rows are Ensembl IDs, columns are
+- `matrices/` – gene and transcript count and TPM matrices for every quantification method (gene_counts__<method>.tsv.gz,
+  gene_tpm__<method>.tsv.gz, tx_counts__<method>.tsv.gz, tx_tpm__<method>.tsv.gz); rows are Ensembl IDs, columns are
   samples (cohort:sample).{'' if n_mat else ' [not included in this build]'}
 - `tables/` – every summary table behind the figures (T_*.tsv), differential expression results for every gene,
-  route and contrast (T_de_all_*.tsv.gz), and manuscript_numbers.tsv (each value quoted in the paper with its
+  method and contrast (T_de_all_*.tsv.gz), and manuscript_numbers.tsv (each value quoted in the paper with its
   source table).
 - `figures/` – Fig 1–7 and S1–S7 Fig as TIFF (300 dpi) and vector PDF.
 - `supporting_tables/` – S1–S7 Tables as submitted to PLOS ONE.

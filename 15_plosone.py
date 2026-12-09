@@ -46,7 +46,7 @@ LINT = ["delve", "crucial", "landscape", "pivotal", "underscore", "highlight", "
         "shed light", "paramount", "seamless", "harness", "realm", "comprehensive", "robust", "notably",
         "furthermore", "moreover", "novel", "state-of-the-art", "cutting-edge", "groundbreaking", "unprecedented",
         "showcase", "in conclusion", "it is worth noting", "plays a key role", "a myriad", "game-chang", "paradigm",
-        "data not shown", "unpublished"]
+        "data not shown", "unpublished", "route"]
 # GEO facts checked against the GEO records (Dec 2026)
 COHORTS = {
     "GSE147026": dict(geo="8 (4 acute AD, 4 donor)", cond="Acute aortic dissection; healthy donor aorta",
@@ -59,8 +59,8 @@ COHORTS = {
 DECISIONS = []      # (condition, result) for CHECKS.md
 # Statements the text makes in words; each must hold in the numbers (checked on every build).
 STORY = [
-    ("Protein-coding genes take most nuclear signal in every route", "COMP_CLEAN_PC_HTSEQ > 50 and COMP_CLEAN_PC_EMMIN > 50"),
-    ("lncRNA share close across routes", "abs(COMP_CLEAN_LNC_HTSEQ - COMP_CLEAN_LNC_EMMIN) / COMP_CLEAN_LNC_EMMIN < 0.25"),
+    ("Protein-coding genes take most nuclear signal in every pipeline", "COMP_CLEAN_PC_HTSEQ > 50 and COMP_CLEAN_PC_EMMIN > 50"),
+    ("lncRNA share close across pipelines", "abs(COMP_CLEAN_LNC_HTSEQ - COMP_CLEAN_LNC_EMMIN) / COMP_CLEAN_LNC_EMMIN < 0.25"),
     ("snRNA: more than a hundred-fold lower with STAR-HTSeq", "COMP_CLEAN_SNRNA_FOLD >= 100 and COMP_CLEAN_SNRNA_HTSEQ < COMP_CLEAN_SNRNA_EMMIN"),
     ("misc small RNA and transcribed pseudogenes lower with STAR-HTSeq", "COMP_CLEAN_MISC_HTSEQ < COMP_CLEAN_MISC_EMMIN and COMP_CLEAN_TPSEUDO_HTSEQ < COMP_CLEAN_TPSEUDO_EMMIN"),
     ("miRNA higher with STAR-HTSeq", "COMP_CLEAN_MIRNA_HTSEQ > COMP_CLEAN_MIRNA_EMMAX"),
@@ -75,7 +75,7 @@ STORY = [
     ("transcript-level agreement similar to gene level (EM pairs)", "abs(TXRHO_PC_MED - RHO_PC_EMPAIRS) <= 0.05"),
     ("DE lncRNA overlap below protein-coding", "JAC_LNC_MED < JAC_PC_MED"),
     ("DE lncRNA overlap lowest with STAR-HTSeq", "JAC_LNC_HTPAIRS < JAC_LNC_EMPAIRS"),
-    ("published panel genes DE by some routes only", "PANEL_DE_DISCORDANT_N >= 1"),
+    ("published panel genes DE by some pipelines only", "PANEL_DE_DISCORDANT_N >= 1"),
     ("protein-coding genes differ least (detection and correlation vs snRNA)", "DET_FOCUS_PC_SPREADPCT < DET_FOCUS_SNRNA_SPREADPCT and RHO_PC_MED > RHO_SNRNA_MED"),
 ]
 
@@ -212,7 +212,7 @@ def table1(nums):
                      g(f"MTPCT_{ds}"), g(f"FRAGLEN_{ds}"), c["used"]])
     title = "Table 1. Cohorts and sequencing summary."
     legend = ("Values are medians over the samples used. Mitochondrial share, percentage of fragments assigned to "
-              "genes that fall on the mitochondrial genome (median over samples and routes). AD, aortic dissection; "
+              "genes that fall on the mitochondrial genome (median over samples and pipelines). AD, aortic dissection; "
               "AAA, abdominal aortic aneurysm; CABG, coronary artery bypass grafting; TAA, thoracic aortic aneurysm.")
     return ("table", title, rows, legend)
 
